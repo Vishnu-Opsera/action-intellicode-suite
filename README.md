@@ -8,6 +8,10 @@ A containerized AI-powered CI/CD pipeline service that brings intelligent automa
 - **🧪 Automated Test Generation**: Generate comprehensive unit tests for files with low coverage
 - **🚀 Smart Deployment Strategies**: AI-recommended deployment strategies based on risk assessment
 - **📊 Intelligent Reporting**: Generate actionable insights and summaries of CI/CD pipeline results
+- **📈 Comprehensive Analytics**: Track security posture, quality metrics, deployment patterns, and MTTR
+- **🧠 AI-Powered Log Analysis**: Analyze GitHub Actions, application, and deployment logs for insights
+- **📊 Real-Time Dashboards**: Monitor KPIs and trends with interactive dashboards
+- **📋 Advanced Reporting**: Generate detailed reports on security, quality, deployment frequency, and more
 - **🐳 Containerized Service**: Easy-to-use Docker container that integrates with any GitHub Actions workflow
 - **🔄 Batch Processing**: Execute multiple operations in a single API call
 - **🛡️ Security-First**: Built with security best practices and non-root container execution
@@ -168,6 +172,59 @@ Authorization: Bearer YOUR_OPENAI_API_KEY
 }
 ```
 
+## 📊 Analytics & Metrics API
+
+### Security Metrics
+```http
+GET /api/analytics/metrics/security?days=30
+```
+
+### Quality Metrics
+```http
+GET /api/analytics/metrics/quality?days=30
+```
+
+### Deployment Metrics
+```http
+GET /api/analytics/metrics/deployment?days=30
+```
+
+### MTTR Metrics
+```http
+GET /api/analytics/metrics/mttr?days=30
+```
+
+### Dashboard Overview
+```http
+GET /api/dashboard/overview?days=30
+```
+
+### Comprehensive Report
+```http
+GET /api/reports/comprehensive?days=30
+```
+
+### Log Analysis
+```http
+POST /api/analytics/logs/analyze/github-actions
+Content-Type: application/json
+Authorization: Bearer YOUR_OPENAI_API_KEY
+
+{
+  "logData": {
+    "repository": "my-org/my-repo",
+    "workflow": "CI/CD Pipeline",
+    "logs": [
+      {
+        "timestamp": "2024-01-15T10:30:00Z",
+        "level": "error",
+        "message": "Build failed: timeout"
+      }
+    ]
+  }
+}
+```
+
 ## 🛠️ Configuration
 
 ### Environment Variables
@@ -205,6 +262,30 @@ The GitHub Action provides the following outputs:
 - `code-quality-score`: Code quality score (1-10)
 - `deployment-approved`: Whether deployment is approved
 - `deployment-strategy`: Recommended deployment strategy
+- `metrics`: Collected analytics metrics (security, quality, deployment)
+
+## 📈 Analytics & Metrics
+
+### Key Metrics Tracked
+- **Security Posture**: Vulnerability counts, risk levels, security gate triggers
+- **Quality Metrics**: Code quality scores, test coverage, improvement trends
+- **Deployment Frequency**: Success rates, strategy distribution, timing patterns
+- **MTTR**: Mean time to recovery, incident response times
+- **Rollback Metrics**: Rollback frequency, reasons, prevention strategies
+- **Artifact Patterns**: Build sizes, types, optimization opportunities
+
+### Real-Time Dashboards
+- **Overview Dashboard**: High-level KPIs and trends
+- **Security Dashboard**: Security posture and vulnerability analysis
+- **Quality Dashboard**: Code quality metrics and improvement areas
+- **Deployment Dashboard**: Deployment patterns and success rates
+- **Performance Dashboard**: System performance and resource usage
+
+### AI-Powered Log Analysis
+- **GitHub Actions Logs**: Workflow performance, errors, bottlenecks
+- **Application Logs**: Application health, performance, user impact
+- **Deployment Logs**: Deployment success, failures, rollback patterns
+- **Intelligent Insights**: AI-generated recommendations and trend analysis
 
 ## 🔧 Development
 
