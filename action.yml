@@ -1,0 +1,445 @@
+name: 'LLM-Powered CI/CD Intelligence'
+description: 'Add AI-powered intelligence to your CI/CD pipeline with automated code analysis, test generation, and smart deployment strategies'
+author: 'LLM CI/CD Suite'
+branding:
+  icon: 'brain'
+  color: 'blue'
+
+inputs:
+  openai-api-key:
+    description: 'OpenAI API key for LLM functionality'
+    required: true
+  github-token:
+    description: 'GitHub token for repository access'
+    required: false
+    default: ${{ github.token }}
+  analysis-type:
+    description: 'Type of analysis to perform (analyze, generate-report, deploy, generate-tests, batch)'
+    required: false
+    default: 'analyze'
+  environment:
+    description: 'Target environment for deployment'
+    required: false
+    default: 'staging'
+  coverage-threshold:
+    description: 'Test coverage threshold for test generation'
+    required: false
+    default: '70'
+  security-scan-results:
+    description: 'JSON string of security scan results'
+    required: false
+  quality-metrics:
+    description: 'JSON string of code quality metrics'
+    required: false
+  workflow-results:
+    description: 'JSON string of workflow execution results'
+    required: false
+  source-files:
+    description: 'JSON string of source files for test generation'
+    required: false
+  deployment-config:
+    description: 'JSON string of deployment configuration'
+    required: false
+  batch-operations:
+    description: 'JSON string of batch operations to perform'
+    required: false
+  container-image:
+    description: 'Docker image to use for the LLM service'
+    required: false
+    default: 'ghcr.io/your-org/llm-cicd-service:latest'
+  service-port:
+    description: 'Port for the LLM service'
+    required: false
+    default: '3000'
+  timeout:
+    description: 'Timeout for API requests in seconds'
+    required: false
+    default: '300'
+
+outputs:
+  analysis-result:
+    description: 'Result of code analysis'
+  deployment-decision:
+    description: 'Deployment decision and strategy'
+  generated-report:
+    description: 'Generated intelligent report'
+  generated-tests:
+    description: 'Generated test files'
+  batch-results:
+    description: 'Results of batch operations'
+  security-risk:
+    description: 'Security risk level (low/medium/high/critical)'
+  code-quality-score:
+    description: 'Code quality score (1-10)'
+  deployment-approved:
+    description: 'Whether deployment is approved (true/false)'
+  deployment-strategy:
+    description: 'Recommended deployment strategy'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup LLM Service Container
+      id: setup-container
+      shell: bash
+      run: |
+        echo "🚀 Starting LLM-Powered CI/CD Service..."
+        
+        # Pull the container image
+        docker pull ${{ inputs.container-image }}
+        
+        # Start the container
+        CONTAINER_ID=$(docker run -d \
+          -p ${{ inputs.service-port }}:3000 \
+          -e OPENAI_API_KEY="${{ inputs.openai-api-key }}" \
+          -e GITHUB_TOKEN="${{ inputs.github-token }}" \
+          -e NODE_ENV=production \
+          ${{ inputs.container-image }})
+        
+        echo "container-id=$CONTAINER_ID" >> $GITHUB_OUTPUT
+        echo "service-url=http://localhost:${{ inputs.service-port }}" >> $GITHUB_OUTPUT
+        
+        # Wait for service to be ready
+        echo "⏳ Waiting for service to be ready..."
+        for i in {1..30}; do
+          if curl -f -s "$(echo "http://localhost:${{ inputs.service-port }}/health")" > /dev/null; then
+            echo "✅ Service is ready!"
+            break
+          fi
+          echo "Waiting... ($i/30)"
+          sleep 2
+        done
+        
+        # Verify service is running
+        if ! curl -f -s "$(echo "http://localhost:${{ inputs.service-port }}/health")" > /dev/null; then
+          echo "❌ Service failed to start"
+          docker logs $CONTAINER_ID
+          exit 1
+        fi
+
+    - name: Prepare Analysis Data
+      id: prepare-data
+      shell: bash
+      run: |
+        echo "📊 Preparing analysis data..."
+        
+        # Get git diff
+        GIT_DIFF=""
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          GIT_DIFF=$(git diff origin/${{ github.base_ref }}...HEAD)
+        else
+          GIT_DIFF=$(git diff HEAD~1 HEAD 2>/dev/null || echo "")
+        fi
+        
+        # Prepare GitHub context
+        GITHUB_CONTEXT=$(cat <<EOF
+        {
+          "ref": "${{ github.ref }}",
+          "event_name": "${{ github.event_name }}",
+          "actor": "${{ github.actor }}",
+          "repository": {
+            "name": "${{ github.repository }}",
+            "full_name": "${{ github.repository }}"
+          },
+          "head_commit": {
+            "message": "${{ github.event.head_commit.message || 'No commit message' }}"
+          }
+        }
+        EOF
+        )
+        
+        # Save data to files for API calls
+        echo "$GIT_DIFF" > /tmp/git-diff.txt
+        echo "$GITHUB_CONTEXT" > /tmp/github-context.json
+        
+        echo "✅ Analysis data prepared"
+
+    - name: Execute LLM Analysis
+      id: llm-analysis
+      if: inputs.analysis-type == 'analyze' || inputs.analysis-type == 'batch'
+      shell: bash
+      run: |
+        echo "🤖 Executing LLM analysis..."
+        
+        SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
+        
+        # Prepare request payload
+        PAYLOAD=$(cat <<EOF
+        {
+          "diff": "$(cat /tmp/git-diff.txt | sed 's/"/\\"/g' | tr '\n' '\\n')",
+          "githubContext": $(cat /tmp/github-context.json),
+          "securityFindings": ${{ inputs.security-scan-results || '[]' }},
+          "codeQualityIssues": ${{ inputs.quality-metrics || '[]' }}
+        }
+        EOF
+        )
+        
+        # Make API call
+        RESPONSE=$(curl -s -X POST \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "X-GitHub-Token: ${{ inputs.github-token }}" \
+          -d "$PAYLOAD" \
+          --max-time ${{ inputs.timeout }} \
+          "$SERVICE_URL/api/analyze")
+        
+        # Check if request was successful
+        if echo "$RESPONSE" | jq -e '.success' > /dev/null; then
+          echo "✅ Analysis completed successfully"
+          
+          # Extract outputs
+          ANALYSIS=$(echo "$RESPONSE" | jq -r '.analysis')
+          DEPLOYMENT_DECISION=$(echo "$RESPONSE" | jq -r '.deploymentDecision')
+          
+          echo "analysis-result<<EOF" >> $GITHUB_OUTPUT
+          echo "$ANALYSIS" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+          echo "deployment-decision<<EOF" >> $GITHUB_OUTPUT
+          echo "$DEPLOYMENT_DECISION" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+          # Extract specific metrics
+          SECURITY_RISK=$(echo "$ANALYSIS" | jq -r '.security_risk // "unknown"')
+          CODE_QUALITY=$(echo "$ANALYSIS" | jq -r '.code_quality_score // "0"')
+          DEPLOYMENT_APPROVED=$(echo "$DEPLOYMENT_DECISION" | jq -r '.approved // false')
+          DEPLOYMENT_STRATEGY=$(echo "$DEPLOYMENT_DECISION" | jq -r '.strategy // "unknown"')
+          
+          echo "security-risk=$SECURITY_RISK" >> $GITHUB_OUTPUT
+          echo "code-quality-score=$CODE_QUALITY" >> $GITHUB_OUTPUT
+          echo "deployment-approved=$DEPLOYMENT_APPROVED" >> $GITHUB_OUTPUT
+          echo "deployment-strategy=$DEPLOYMENT_STRATEGY" >> $GITHUB_OUTPUT
+          
+        else
+          echo "❌ Analysis failed"
+          echo "$RESPONSE" | jq -r '.error // "Unknown error"'
+          exit 1
+        fi
+
+    - name: Generate Intelligent Report
+      id: generate-report
+      if: inputs.analysis-type == 'generate-report' || inputs.analysis-type == 'batch'
+      shell: bash
+      run: |
+        echo "📊 Generating intelligent report..."
+        
+        SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
+        
+        # Prepare request payload
+        PAYLOAD=$(cat <<EOF
+        {
+          "workflowResults": ${{ inputs.workflow-results || '{}' }},
+          "securityData": ${{ inputs.security-scan-results || '{}' }},
+          "qualityData": ${{ inputs.quality-metrics || '{}' }},
+          "testingData": {},
+          "deploymentData": {},
+          "performanceData": {}
+        }
+        EOF
+        )
+        
+        # Make API call
+        RESPONSE=$(curl -s -X POST \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "X-GitHub-Token: ${{ inputs.github-token }}" \
+          -d "$PAYLOAD" \
+          --max-time ${{ inputs.timeout }} \
+          "$SERVICE_URL/api/generate-report")
+        
+        # Check if request was successful
+        if echo "$RESPONSE" | jq -e '.success' > /dev/null; then
+          echo "✅ Report generated successfully"
+          
+          REPORT=$(echo "$RESPONSE" | jq -r '.report')
+          
+          echo "generated-report<<EOF" >> $GITHUB_OUTPUT
+          echo "$REPORT" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+          # Save report to file
+          echo "$REPORT" > llm-cicd-report.md
+          
+        else
+          echo "❌ Report generation failed"
+          echo "$RESPONSE" | jq -r '.error // "Unknown error"'
+          exit 1
+        fi
+
+    - name: Execute Smart Deployment
+      id: smart-deployment
+      if: inputs.analysis-type == 'deploy' || inputs.analysis-type == 'batch'
+      shell: bash
+      run: |
+        echo "🚀 Executing smart deployment..."
+        
+        SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
+        
+        # Prepare request payload
+        PAYLOAD=$(cat <<EOF
+        {
+          "environment": "${{ inputs.environment }}",
+          "analysisResults": ${{ steps.llm-analysis.outputs.analysis-result || '{}' }},
+          "deploymentConfig": ${{ inputs.deployment-config || '{}' }}
+        }
+        EOF
+        )
+        
+        # Make API call
+        RESPONSE=$(curl -s -X POST \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "X-GitHub-Token: ${{ inputs.github-token }}" \
+          -d "$PAYLOAD" \
+          --max-time ${{ inputs.timeout }} \
+          "$SERVICE_URL/api/deploy")
+        
+        # Check if request was successful
+        if echo "$RESPONSE" | jq -e '.success' > /dev/null; then
+          echo "✅ Deployment strategy selected"
+          
+          DEPLOYMENT=$(echo "$RESPONSE" | jq -r '.deployment')
+          
+          echo "deployment-decision<<EOF" >> $GITHUB_OUTPUT
+          echo "$DEPLOYMENT" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+        else
+          echo "❌ Deployment failed"
+          echo "$RESPONSE" | jq -r '.error // "Unknown error"'
+          exit 1
+        fi
+
+    - name: Generate Unit Tests
+      id: generate-tests
+      if: inputs.analysis-type == 'generate-tests' || inputs.analysis-type == 'batch'
+      shell: bash
+      run: |
+        echo "🧪 Generating unit tests..."
+        
+        SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
+        
+        # Prepare request payload
+        PAYLOAD=$(cat <<EOF
+        {
+          "sourceFiles": ${{ inputs.source-files || '[]' }},
+          "coverageThreshold": ${{ inputs.coverage-threshold }},
+          "testFramework": "jest"
+        }
+        EOF
+        )
+        
+        # Make API call
+        RESPONSE=$(curl -s -X POST \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -d "$PAYLOAD" \
+          --max-time ${{ inputs.timeout }} \
+          "$SERVICE_URL/api/generate-tests")
+        
+        # Check if request was successful
+        if echo "$RESPONSE" | jq -e '.success' > /dev/null; then
+          echo "✅ Tests generated successfully"
+          
+          TESTS=$(echo "$RESPONSE" | jq -r '.generatedTests')
+          SUMMARY=$(echo "$RESPONSE" | jq -r '.summary')
+          
+          echo "generated-tests<<EOF" >> $GITHUB_OUTPUT
+          echo "$TESTS" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+          echo "Generated $SUMMARY"
+          
+        else
+          echo "❌ Test generation failed"
+          echo "$RESPONSE" | jq -r '.error // "Unknown error"'
+          exit 1
+        fi
+
+    - name: Execute Batch Operations
+      id: batch-operations
+      if: inputs.analysis-type == 'batch'
+      shell: bash
+      run: |
+        echo "🔄 Executing batch operations..."
+        
+        SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
+        
+        # Prepare request payload
+        PAYLOAD=$(cat <<EOF
+        {
+          "operations": ${{ inputs.batch-operations }}
+        }
+        EOF
+        )
+        
+        # Make API call
+        RESPONSE=$(curl -s -X POST \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "X-GitHub-Token: ${{ inputs.github-token }}" \
+          -d "$PAYLOAD" \
+          --max-time ${{ inputs.timeout }} \
+          "$SERVICE_URL/api/batch")
+        
+        # Check if request was successful
+        if echo "$RESPONSE" | jq -e '.success' > /dev/null; then
+          echo "✅ Batch operations completed"
+          
+          RESULTS=$(echo "$RESPONSE" | jq -r '.results')
+          
+          echo "batch-results<<EOF" >> $GITHUB_OUTPUT
+          echo "$RESULTS" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+        else
+          echo "❌ Batch operations failed"
+          echo "$RESPONSE" | jq -r '.error // "Unknown error"'
+          exit 1
+        fi
+
+    - name: Create Summary
+      id: create-summary
+      if: always()
+      shell: bash
+      run: |
+        echo "📋 Creating action summary..."
+        
+        cat << EOF >> $GITHUB_STEP_SUMMARY
+        # 🤖 LLM-Powered CI/CD Intelligence Results
+        
+        ## Analysis Results
+        - **Security Risk**: ${{ steps.llm-analysis.outputs.security-risk || 'N/A' }}
+        - **Code Quality Score**: ${{ steps.llm-analysis.outputs.code-quality-score || 'N/A' }}/10
+        - **Deployment Approved**: ${{ steps.llm-analysis.outputs.deployment-approved || 'N/A' }}
+        - **Deployment Strategy**: ${{ steps.llm-analysis.outputs.deployment-strategy || 'N/A' }}
+        
+        ## Generated Artifacts
+        EOF
+        
+        if [ "${{ steps.generate-report.outputs.generated-report }}" != "" ]; then
+          echo "- ✅ Intelligent Report Generated" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        if [ "${{ steps.generate-tests.outputs.generated-tests }}" != "" ]; then
+          echo "- ✅ Unit Tests Generated" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        if [ "${{ steps.smart-deployment.outputs.deployment-decision }}" != "" ]; then
+          echo "- ✅ Deployment Strategy Selected" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "---" >> $GITHUB_STEP_SUMMARY
+        echo "*Generated by LLM-Powered CI/CD Intelligence*" >> $GITHUB_STEP_SUMMARY
+
+    - name: Cleanup Container
+      if: always()
+      shell: bash
+      run: |
+        echo "🧹 Cleaning up container..."
+        if [ -n "${{ steps.setup-container.outputs.container-id }}" ]; then
+          docker stop ${{ steps.setup-container.outputs.container-id }} || true
+          docker rm ${{ steps.setup-container.outputs.container-id }} || true
+        fi
+        echo "✅ Cleanup completed"
