@@ -1,73 +1,293 @@
-# Welcome to your Lovable project
+# 🤖 LLM-Powered CI/CD Intelligence Suite
 
-## Project info
+A containerized AI-powered CI/CD pipeline service that brings intelligent automation to your GitHub Actions workflows. This service provides automated code analysis, test generation, smart deployment strategies, and intelligent reporting using Large Language Models.
 
-**URL**: https://lovable.dev/projects/8d4eafb1-9008-48f6-b94b-725dd509f88e
+## ✨ Features
 
-## How can I edit this code?
+- **🔍 Intelligent Code Analysis**: AI-powered security vulnerability detection and code quality assessment
+- **🧪 Automated Test Generation**: Generate comprehensive unit tests for files with low coverage
+- **🚀 Smart Deployment Strategies**: AI-recommended deployment strategies based on risk assessment
+- **📊 Intelligent Reporting**: Generate actionable insights and summaries of CI/CD pipeline results
+- **🐳 Containerized Service**: Easy-to-use Docker container that integrates with any GitHub Actions workflow
+- **🔄 Batch Processing**: Execute multiple operations in a single API call
+- **🛡️ Security-First**: Built with security best practices and non-root container execution
 
-There are several ways of editing your application.
+## 🚀 Quick Start
 
-**Use Lovable**
+### Using the GitHub Action
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/8d4eafb1-9008-48f6-b94b-725dd509f88e) and start prompting.
+Add this to your `.github/workflows/ci.yml`:
 
-Changes made via Lovable will be committed automatically to this repo.
+```yaml
+name: LLM-Powered CI/CD Pipeline
 
-**Use your preferred IDE**
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+jobs:
+  llm-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: LLM Code Analysis
+        uses: your-org/llm-cicd-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          analysis-type: 'analyze'
+          security-scan-results: '[]'
+          quality-metrics: '[]'
+      
+      - name: Generate Tests (if low coverage)
+        if: steps.llm-analysis.outputs.deployment-approved == 'true'
+        uses: your-org/llm-cicd-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          analysis-type: 'generate-tests'
+          source-files: '[{"path": "src/components/Button.tsx", "content": "..."}]'
 ```
 
-**Edit a file directly in GitHub**
+### Using the Docker Container Directly
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+# Pull and run the container
+docker run -d \
+  -p 3000:3000 \
+  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e GITHUB_TOKEN="your-github-token" \
+  ghcr.io/your-org/llm-cicd-service:latest
 
-**Use GitHub Codespaces**
+# Test the service
+curl http://localhost:3000/health
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## 📋 API Endpoints
 
-## What technologies are used for this project?
+### Health Check
+```http
+GET /health
+```
 
-This project is built with:
+### Service Status
+```http
+GET /api/status
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Code Analysis
+```http
+POST /api/analyze
+Content-Type: application/json
+Authorization: Bearer YOUR_OPENAI_API_KEY
 
-## How can I deploy this project?
+{
+  "diff": "git diff content...",
+  "githubContext": {
+    "ref": "refs/heads/main",
+    "event_name": "push",
+    "actor": "username"
+  },
+  "securityFindings": [],
+  "codeQualityIssues": []
+}
+```
 
-Simply open [Lovable](https://lovable.dev/projects/8d4eafb1-9008-48f6-b94b-725dd509f88e) and click on Share -> Publish.
+### Generate Report
+```http
+POST /api/generate-report
+Content-Type: application/json
+Authorization: Bearer YOUR_OPENAI_API_KEY
+X-GitHub-Token: YOUR_GITHUB_TOKEN
 
-## Can I connect a custom domain to my Lovable project?
+{
+  "workflowResults": {},
+  "securityData": {},
+  "qualityData": {},
+  "testingData": {},
+  "deploymentData": {},
+  "performanceData": {}
+}
+```
 
-Yes, you can!
+### Smart Deployment
+```http
+POST /api/deploy
+Content-Type: application/json
+Authorization: Bearer YOUR_OPENAI_API_KEY
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+{
+  "environment": "production",
+  "analysisResults": {
+    "security_risk": "low",
+    "code_quality_score": 8,
+    "deployment_risk": "medium"
+  },
+  "deploymentConfig": {}
+}
+```
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+### Generate Tests
+```http
+POST /api/generate-tests
+Content-Type: application/json
+Authorization: Bearer YOUR_OPENAI_API_KEY
+
+{
+  "sourceFiles": [
+    {
+      "path": "src/components/Button.tsx",
+      "content": "export const Button = () => { ... }"
+    }
+  ],
+  "coverageThreshold": 70,
+  "testFramework": "jest"
+}
+```
+
+### Batch Operations
+```http
+POST /api/batch
+Content-Type: application/json
+Authorization: Bearer YOUR_OPENAI_API_KEY
+
+{
+  "operations": [
+    {
+      "type": "analyze",
+      "data": { "diff": "...", "githubContext": {...} }
+    },
+    {
+      "type": "generate-tests",
+      "data": { "sourceFiles": [...] }
+    }
+  ]
+}
+```
+
+## 🛠️ Configuration
+
+### Environment Variables
+
+| Variable | Description | Required | Default |
+|----------|-------------|----------|---------|
+| `OPENAI_API_KEY` | OpenAI API key for LLM functionality | Yes | - |
+| `GITHUB_TOKEN` | GitHub token for repository access | No | - |
+| `PORT` | Service port | No | 3000 |
+| `NODE_ENV` | Node environment | No | production |
+| `ALLOWED_ORIGINS` | Comma-separated list of allowed CORS origins | No | * |
+
+### GitHub Action Inputs
+
+| Input | Description | Required | Default |
+|-------|-------------|----------|---------|
+| `openai-api-key` | OpenAI API key | Yes | - |
+| `github-token` | GitHub token | No | `${{ github.token }}` |
+| `analysis-type` | Type of analysis to perform | No | analyze |
+| `environment` | Target environment | No | staging |
+| `coverage-threshold` | Test coverage threshold | No | 70 |
+| `container-image` | Docker image to use | No | latest |
+| `service-port` | Service port | No | 3000 |
+| `timeout` | Request timeout in seconds | No | 300 |
+
+## 📊 Outputs
+
+The GitHub Action provides the following outputs:
+
+- `analysis-result`: Complete analysis results
+- `deployment-decision`: Deployment decision and strategy
+- `generated-report`: Generated intelligent report
+- `generated-tests`: Generated test files
+- `security-risk`: Security risk level (low/medium/high/critical)
+- `code-quality-score`: Code quality score (1-10)
+- `deployment-approved`: Whether deployment is approved
+- `deployment-strategy`: Recommended deployment strategy
+
+## 🔧 Development
+
+### Local Development
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd action-intellicode-suite
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run start:dev
+
+# Run tests
+npm test
+
+# Run linting
+npm run lint
+```
+
+### Building the Container
+
+```bash
+# Build the Docker image
+docker build -t llm-cicd-service .
+
+# Run locally
+docker run -p 3000:3000 \
+  -e OPENAI_API_KEY="your-key" \
+  llm-cicd-service
+```
+
+### Publishing
+
+```bash
+# Build and push to GitHub Container Registry
+docker build -t ghcr.io/your-org/llm-cicd-service:latest .
+docker push ghcr.io/your-org/llm-cicd-service:latest
+```
+
+## 🛡️ Security
+
+- **Non-root execution**: Container runs as non-root user
+- **Security headers**: Helmet.js for security headers
+- **Input validation**: All inputs are validated and sanitized
+- **Rate limiting**: Built-in protection against abuse
+- **Secrets management**: Secure handling of API keys and tokens
+
+## 📈 Performance
+
+- **Multi-stage Docker build**: Optimized container size
+- **Health checks**: Built-in health monitoring
+- **Graceful shutdown**: Proper signal handling
+- **Request timeouts**: Configurable timeout limits
+- **Resource limits**: Memory and CPU constraints
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
+
+- **Documentation**: Check this README and inline code comments
+- **Issues**: Report bugs and request features via GitHub Issues
+- **Discussions**: Join community discussions in GitHub Discussions
+
+## 🔄 Version History
+
+- **v1.0.0**: Initial release with core LLM functionality
+- **v1.1.0**: Added batch processing and improved error handling
+- **v1.2.0**: Enhanced security features and performance optimizations
+
+---
+
+*Built with ❤️ for the developer community*
