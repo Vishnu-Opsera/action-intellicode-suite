@@ -12,8 +12,16 @@ const LLMReportGenerator = require('../scripts/report-generator');
 const SmartDeploymentStrategy = require('../scripts/deployment-strategy');
 const LLMTestGenerator = require('../scripts/test-generator');
 
+// Import analytics modules
+const AnalyticsAPI = require('./analytics/analytics-api');
+const MetricsCollector = require('./analytics/metrics-collector');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Initialize analytics
+const analyticsAPI = new AnalyticsAPI();
+const metricsCollector = new MetricsCollector();
 
 // Security middleware
 app.use(helmet({
@@ -49,13 +57,29 @@ app.get('/health', (req, res) => {
 app.get('/api/status', (req, res) => {
   res.json({
     service: 'LLM-Powered CI/CD Service',
-    version: '1.0.0',
+    version: '2.0.0',
     endpoints: [
       'POST /api/analyze - Analyze code changes for security and quality',
       'POST /api/generate-report - Generate intelligent CI/CD reports',
       'POST /api/deploy - Execute smart deployment strategy',
       'POST /api/generate-tests - Generate unit tests for low coverage files',
+      'POST /api/batch - Execute multiple operations in batch',
+      'GET /api/analytics/* - Analytics and metrics endpoints',
+      'GET /api/dashboard/* - Dashboard endpoints',
+      'GET /api/reports/* - Comprehensive reporting endpoints',
       'GET /health - Health check endpoint'
+    ],
+    features: [
+      'AI-powered code analysis',
+      'Intelligent test generation',
+      'Smart deployment strategies',
+      'Comprehensive analytics and metrics',
+      'Real-time dashboards',
+      'Log analysis and insights',
+      'Security posture tracking',
+      'Quality metrics monitoring',
+      'Deployment frequency analysis',
+      'MTTR tracking and optimization'
     ],
     timestamp: new Date().toISOString()
   });
@@ -100,10 +124,18 @@ app.post('/api/analyze', async (req, res) => {
     const analysis = await analyzer.performLLMAnalysis(diff || '');
     const deploymentDecision = await analyzer.makeDeploymentDecision(analysis);
 
+    // Collect metrics
+    const securityMetrics = metricsCollector.collectSecurityMetrics(analysis, githubContext);
+    const qualityMetrics = metricsCollector.collectQualityMetrics(analysis, githubContext);
+
     res.json({
       success: true,
       analysis,
       deploymentDecision,
+      metrics: {
+        security: securityMetrics,
+        quality: qualityMetrics
+      },
       timestamp: new Date().toISOString()
     });
 
@@ -345,6 +377,11 @@ app.use((error, req, res, next) => {
     timestamp: new Date().toISOString()
   });
 });
+
+// Analytics routes
+app.use('/api/analytics', analyticsAPI.router);
+app.use('/api/dashboard', analyticsAPI.router);
+app.use('/api/reports', analyticsAPI.router);
 
 // 404 handler
 app.use('*', (req, res) => {
