@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 0
       
       - name: LLM Code Analysis
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           analysis-type: 'analyze'
@@ -49,7 +49,7 @@ jobs:
       
       - name: Generate Tests (if low coverage)
         if: steps.llm-analysis.outputs.deployment-approved == 'true'
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           analysis-type: 'generate-tests'
@@ -64,7 +64,7 @@ docker run -d \
   -p 3000:3000 \
   -e OPENAI_API_KEY="your-openai-api-key" \
   -e GITHUB_TOKEN="your-github-token" \
-  ghcr.io/your-org/llm-cicd-service:latest
+  ghcr.io/terranest/action-intellicode-suite:latest
 
 # Test the service
 curl http://localhost:3000/health
@@ -325,8 +325,8 @@ docker run -p 3000:3000 \
 
 ```bash
 # Build and push to GitHub Container Registry
-docker build -t ghcr.io/your-org/llm-cicd-service:latest .
-docker push ghcr.io/your-org/llm-cicd-service:latest
+docker build -t ghcr.io/terranest/action-intellicode-suite:latest .
+docker push ghcr.io/terranest/action-intellicode-suite:latest
 ```
 
 ## 🛡️ Security

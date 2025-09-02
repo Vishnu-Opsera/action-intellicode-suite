@@ -37,10 +37,10 @@ chmod +x scripts/build-and-deploy.sh
 docker build -t llm-cicd-service:latest .
 
 # Tag for your registry
-docker tag llm-cicd-service:latest ghcr.io/your-org/llm-cicd-service:latest
+docker tag llm-cicd-service:latest ghcr.io/terranest/action-intellicode-suite:latest
 
 # Push to registry
-docker push ghcr.io/your-org/llm-cicd-service:latest
+docker push ghcr.io/terranest/action-intellicode-suite:latest
 ```
 
 ## 🐳 Running the Container
@@ -223,7 +223,7 @@ kubectl get services llm-cicd-service
 
 3. **Update the action.yml** with your container image:
    ```yaml
-   container-image: ghcr.io/your-org/llm-cicd-service:latest
+   container-image: ghcr.io/terranest/action-intellicode-suite:latest
    ```
 
 4. **Create a release**:
@@ -254,7 +254,7 @@ jobs:
           fetch-depth: 0
       
       - name: LLM Code Analysis
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           analysis-type: 'analyze'

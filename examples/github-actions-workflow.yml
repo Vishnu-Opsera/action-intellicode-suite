@@ -60,7 +60,7 @@ jobs:
 
       - name: LLM Code Analysis
         id: llm-analysis
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ env.OPENAI_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
@@ -106,7 +106,7 @@ jobs:
           echo "source-files=[{\"path\": \"src/components/Button.tsx\", \"content\": \"$(cat src/components/Button.tsx | sed 's/\"/\\\"/g' | tr '\n' '\\n')\"}]" >> $GITHUB_OUTPUT
 
       - name: Generate Unit Tests
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ env.OPENAI_API_KEY }}
           analysis-type: 'generate-tests'
@@ -137,7 +137,7 @@ jobs:
 
       - name: Deploy to Staging
         if: github.ref != 'refs/heads/main'
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ env.OPENAI_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
@@ -147,7 +147,7 @@ jobs:
 
       - name: Smart Production Deployment
         if: github.ref == 'refs/heads/main'
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ env.OPENAI_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
@@ -166,7 +166,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Generate LLM Report
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ env.OPENAI_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
@@ -217,7 +217,7 @@ jobs:
           fetch-depth: 0
 
       - name: Execute Batch LLM Operations
-        uses: your-org/llm-cicd-action@v1
+        uses: Terranest/action-intellicode-suite@v1
         with:
           openai-api-key: ${{ env.OPENAI_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
