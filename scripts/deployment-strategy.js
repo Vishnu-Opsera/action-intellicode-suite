@@ -343,6 +343,11 @@ class SmartDeploymentStrategy {
   }
 }
 
-// Run the deployment strategy
-const deployment = new SmartDeploymentStrategy();
-deployment.executeDeployment().catch(console.error);
+// Export the class for use as a module
+module.exports = SmartDeploymentStrategy;
+
+// Run the deployment strategy if this script is run directly
+if (require.main === module) {
+  const deployment = new SmartDeploymentStrategy();
+  deployment.executeDeployment().catch(console.error);
+}

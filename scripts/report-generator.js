@@ -459,6 +459,11 @@ ${JSON.stringify(reportData.workflow, null, 2)}
   }
 }
 
-// Run the report generator
-const generator = new LLMReportGenerator();
-generator.generateReport().catch(console.error);
+// Export the class for use as a module
+module.exports = LLMReportGenerator;
+
+// Run the report generator if this script is run directly
+if (require.main === module) {
+  const generator = new LLMReportGenerator();
+  generator.generateReport().catch(console.error);
+}

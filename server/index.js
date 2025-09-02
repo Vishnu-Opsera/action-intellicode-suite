@@ -1,20 +1,23 @@
 #!/usr/bin/env node
 
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const path = require('path');
+import express, { json, urlencoded } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import path from 'path';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
 
 // Import LLM service modules
-const LLMAnalyzer = require('../scripts/llm-analyzer');
-const LLMReportGenerator = require('../scripts/report-generator');
-const SmartDeploymentStrategy = require('../scripts/deployment-strategy');
-const LLMTestGenerator = require('../scripts/test-generator');
+const LLMAnalyzer = require('../scripts/llm-analyzer.cjs');
+const LLMReportGenerator = require('../scripts/report-generator.cjs');
+const SmartDeploymentStrategy = require('../scripts/deployment-strategy.cjs');
+const LLMTestGenerator = require('../scripts/test-generator.cjs');
 
 // Import analytics modules
-const AnalyticsAPI = require('./analytics/analytics-api');
-const MetricsCollector = require('./analytics/metrics-collector');
+const AnalyticsAPI = require('./analytics/analytics-api.cjs');
+const MetricsCollector = require('./analytics/metrics-collector.cjs');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -40,8 +43,8 @@ app.use(cors({
 app.use(morgan('combined'));
 
 // Body parsing middleware
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(json({ limit: '10mb' }));
+app.use(urlencoded({ extended: true, limit: '10mb' }));
 
 // Health check endpoint
 app.get('/health', (req, res) => {
@@ -481,4 +484,4 @@ process.on('SIGINT', () => {
   process.exit(0);
 });
 
-module.exports = app;
+export default app;

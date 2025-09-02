@@ -258,6 +258,11 @@ ${this.securityFindings.length > 0
   }
 }
 
-// Run the analyzer
-const analyzer = new LLMAnalyzer();
-analyzer.analyzeCode().catch(console.error);
+// Export the class for use as a module
+module.exports = LLMAnalyzer;
+
+// Run the analyzer if this script is run directly
+if (require.main === module) {
+  const analyzer = new LLMAnalyzer();
+  analyzer.analyzeCode().catch(console.error);
+}

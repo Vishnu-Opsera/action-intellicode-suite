@@ -215,6 +215,11 @@ Focus on:
   }
 }
 
-// Run the test generator
-const generator = new LLMTestGenerator();
-generator.generateTests().catch(console.error);
+// Export the class for use as a module
+module.exports = LLMTestGenerator;
+
+// Run the test generator if this script is run directly
+if (require.main === module) {
+  const generator = new LLMTestGenerator();
+  generator.generateTests().catch(console.error);
+}

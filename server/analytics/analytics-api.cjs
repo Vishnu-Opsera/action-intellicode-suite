@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 const express = require('express');
-const MetricsCollector = require('./metrics-collector');
-const LogAnalyzer = require('./log-analyzer');
+const MetricsCollector = require('./metrics-collector.cjs');
+const LogAnalyzer = require('./log-analyzer.cjs');
 
 class AnalyticsAPI {
   constructor() {
