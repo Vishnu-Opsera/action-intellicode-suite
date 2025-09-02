@@ -7,7 +7,7 @@ This containerized service brings **genuine AI-powered intelligence** to your CI
 ## 🧠 What Makes This "True LLM Intelligence"?
 
 ### 1. **Real AI Analysis, Not Just Rules**
-Unlike traditional CI/CD tools that use predefined rules, this system uses **OpenAI's GPT-4** to:
+Unlike traditional CI/CD tools that use predefined rules, this system uses **Anthropic's Claude** to:
 - **Understand context** of your code changes
 - **Reason about security implications** 
 - **Assess code quality** based on best practices
@@ -108,7 +108,7 @@ describe('Button Component', () => {
 - name: AI Code Analysis
   uses: your-org/llm-cicd-action@v1
   with:
-    openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+    claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
     analysis-type: 'analyze'
 ```
 
@@ -140,7 +140,7 @@ Based on AI analysis:
 - name: AI Analysis for Django App
   uses: your-org/llm-cicd-action@v1
   with:
-    openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+    claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
     analysis-type: 'analyze'
 ```
 
@@ -150,7 +150,7 @@ Based on AI analysis:
 - name: AI Analysis for Spring Boot App
   uses: your-org/llm-cicd-action@v1
   with:
-    openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+    claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
     analysis-type: 'analyze'
 ```
 
@@ -160,7 +160,7 @@ Based on AI analysis:
 - name: AI Analysis for Go Service
   uses: your-org/llm-cicd-action@v1
   with:
-    openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+    claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
     analysis-type: 'analyze'
 ```
 
@@ -169,8 +169,8 @@ Based on AI analysis:
 Run this to see the AI in action:
 
 ```bash
-# Set your OpenAI API key
-export OPENAI_API_KEY="your-api-key"
+# Set your Claude API key
+export CLAUDE_API_KEY="your-api-key"
 
 # Run the intelligence test
 ./examples/test-llm-intelligence.sh
@@ -228,7 +228,7 @@ This will demonstrate:
 - name: AI Code Analysis
   uses: your-org/llm-cicd-action@v1
   with:
-    openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+    claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
     analysis-type: 'analyze'
 
 - name: AI Security Gate

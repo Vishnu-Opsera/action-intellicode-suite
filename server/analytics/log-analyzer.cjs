@@ -5,7 +5,7 @@ const path = require('path');
 
 class LogAnalyzer {
   constructor() {
-    this.openaiApiKey = process.env.OPENAI_API_KEY;
+    this.claudeApiKey = process.env.CLAUDE_API_KEY;
   }
 
   // Analyze GitHub Actions logs
@@ -646,25 +646,25 @@ class LogAnalyzer {
 
   // AI-powered insights
   async getAIInsights(logAnalysis, logs) {
-    if (!this.openaiApiKey) {
+    if (!this.claudeApiKey) {
       return { insights: [], recommendations: [], confidence_score: 0 };
     }
 
     const prompt = this.buildAnalysisPrompt(logAnalysis, logs);
     
     try {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.openaiApiKey}`,
+          'x-api-key': this.claudeApiKey,
           'Content-Type': 'application/json',
+          'anthropic-version': '2023-06-01'
         },
         body: JSON.stringify({
-          model: 'gpt-4-turbo-preview',
-          messages: [
-            {
-              role: 'system',
-              content: `You are an expert DevOps engineer and log analysis specialist. Analyze the provided log data and provide intelligent insights about:
+          model: 'claude-3-5-sonnet-20241022',
+          max_tokens: 2000,
+          temperature: 0.3,
+          system: `You are an expert DevOps engineer and log analysis specialist. Analyze the provided log data and provide intelligent insights about:
 
 1. Performance bottlenecks and optimization opportunities
 2. Security concerns and vulnerabilities
@@ -674,21 +674,19 @@ class LogAnalyzer {
 6. User experience impact
 7. Recommendations for improvement
 
-Provide actionable insights with specific recommendations.`
-            },
+Provide actionable insights with specific recommendations.`,
+          messages: [
             {
               role: 'user',
               content: prompt
             }
-          ],
-          temperature: 0.3,
-          max_tokens: 2000
+          ]
         })
       });
 
       if (response.ok) {
         const data = await response.json();
-        const aiResponse = data.choices[0].message.content;
+        const aiResponse = data.content[0].text;
         
         return {
           insights: this.parseAIInsights(aiResponse),

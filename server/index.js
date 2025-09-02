@@ -110,7 +110,7 @@ app.post('/api/analyze', async (req, res) => {
       process.env.GITHUB_CONTEXT = JSON.stringify(githubContext);
     }
     if (req.headers.authorization) {
-      process.env.OPENAI_API_KEY = req.headers.authorization.replace('Bearer ', '');
+      process.env.CLAUDE_API_KEY = req.headers.authorization.replace('Bearer ', '');
     }
 
     const analyzer = new LLMAnalyzer();
@@ -167,7 +167,7 @@ app.post('/api/generate-report', async (req, res) => {
     // Set environment variables
     process.env.WORKFLOW_RESULTS = JSON.stringify(workflowResults);
     if (req.headers.authorization) {
-      process.env.OPENAI_API_KEY = req.headers.authorization.replace('Bearer ', '');
+      process.env.CLAUDE_API_KEY = req.headers.authorization.replace('Bearer ', '');
     }
     if (req.headers['x-github-token']) {
       process.env.GITHUB_TOKEN = req.headers['x-github-token'];
@@ -219,7 +219,7 @@ app.post('/api/deploy', async (req, res) => {
     // Set environment variables
     process.env.ENVIRONMENT = environment;
     if (req.headers.authorization) {
-      process.env.OPENAI_API_KEY = req.headers.authorization.replace('Bearer ', '');
+      process.env.CLAUDE_API_KEY = req.headers.authorization.replace('Bearer ', '');
     }
     if (req.headers['x-github-token']) {
       process.env.GITHUB_TOKEN = req.headers['x-github-token'];
@@ -269,7 +269,7 @@ app.post('/api/generate-tests', async (req, res) => {
 
     // Set environment variables
     if (req.headers.authorization) {
-      process.env.OPENAI_API_KEY = req.headers.authorization.replace('Bearer ', '');
+      process.env.CLAUDE_API_KEY = req.headers.authorization.replace('Bearer ', '');
     }
 
     const testGenerator = new LLMTestGenerator();
@@ -399,7 +399,7 @@ app.use('*', (req, res) => {
 async function handleAnalyze(data, headers) {
   const analyzer = new LLMAnalyzer();
   if (headers.authorization) {
-    process.env.OPENAI_API_KEY = headers.authorization.replace('Bearer ', '');
+    process.env.CLAUDE_API_KEY = headers.authorization.replace('Bearer ', '');
   }
   if (data.githubContext) {
     process.env.GITHUB_CONTEXT = JSON.stringify(data.githubContext);
@@ -414,7 +414,7 @@ async function handleAnalyze(data, headers) {
 async function handleGenerateReport(data, headers) {
   const reportGenerator = new LLMReportGenerator();
   if (headers.authorization) {
-    process.env.OPENAI_API_KEY = headers.authorization.replace('Bearer ', '');
+    process.env.CLAUDE_API_KEY = headers.authorization.replace('Bearer ', '');
   }
   if (headers['x-github-token']) {
     process.env.GITHUB_TOKEN = headers['x-github-token'];
@@ -434,7 +434,7 @@ async function handleGenerateReport(data, headers) {
 async function handleDeploy(data, headers) {
   const deploymentStrategy = new SmartDeploymentStrategy();
   if (headers.authorization) {
-    process.env.OPENAI_API_KEY = headers.authorization.replace('Bearer ', '');
+    process.env.CLAUDE_API_KEY = headers.authorization.replace('Bearer ', '');
   }
   if (headers['x-github-token']) {
     process.env.GITHUB_TOKEN = headers['x-github-token'];
@@ -453,7 +453,7 @@ async function handleDeploy(data, headers) {
 async function handleGenerateTests(data, headers) {
   const testGenerator = new LLMTestGenerator();
   if (headers.authorization) {
-    process.env.OPENAI_API_KEY = headers.authorization.replace('Bearer ', '');
+    process.env.CLAUDE_API_KEY = headers.authorization.replace('Bearer ', '');
   }
   
   const generatedTests = [];

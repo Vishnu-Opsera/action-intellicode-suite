@@ -7,7 +7,7 @@ class SmartDeploymentStrategy {
   constructor() {
     this.environment = process.env.ENVIRONMENT || 'staging';
     this.githubToken = process.env.GITHUB_TOKEN;
-    this.openaiApiKey = process.env.OPENAI_API_KEY;
+    this.claudeApiKey = process.env.CLAUDE_API_KEY;
   }
 
   async executeDeployment() {
@@ -113,32 +113,30 @@ class SmartDeploymentStrategy {
     `;
 
     try {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.openaiApiKey}`,
+          'x-api-key': this.claudeApiKey,
           'Content-Type': 'application/json',
+          'anthropic-version': '2023-06-01'
         },
         body: JSON.stringify({
-          model: 'gpt-4-turbo-preview',
+          model: 'claude-3-5-sonnet-20241022',
+          max_tokens: 100,
+          temperature: 0.1,
+          system: 'You are a DevOps expert specializing in deployment strategies. Provide concise, practical recommendations.',
           messages: [
-            {
-              role: 'system',
-              content: 'You are a DevOps expert specializing in deployment strategies. Provide concise, practical recommendations.'
-            },
             {
               role: 'user',
               content: prompt
             }
-          ],
-          temperature: 0.1,
-          max_tokens: 100
+          ]
         })
       });
 
       if (response.ok) {
         const data = await response.json();
-        const strategy = data.choices[0].message.content.trim().toLowerCase();
+        const strategy = data.content[0].text.trim().toLowerCase();
         
         if (Object.keys(strategies).includes(strategy)) {
           return strategy;

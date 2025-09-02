@@ -7,7 +7,7 @@ on:
     branches: [ main ]
 
 env:
-  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+  CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
 
 jobs:
   # Traditional CI steps
@@ -53,7 +53,7 @@ jobs:
         id: llm-analysis
         uses: your-org/llm-cicd-action@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           analysis-type: 'analyze'
           security-scan-results: '[]'
           quality-metrics: '[]'
@@ -100,7 +100,7 @@ jobs:
       - name: AI Test Generation
         uses: your-org/llm-cicd-action@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           analysis-type: 'generate-tests'
           source-files: |
             [
@@ -138,7 +138,7 @@ jobs:
       - name: AI Deployment Strategy
         uses: your-org/llm-cicd-action@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           analysis-type: 'deploy'
           environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
           deployment-config: |
@@ -170,7 +170,7 @@ jobs:
       - name: Generate AI Report
         uses: your-org/llm-cicd-action@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           analysis-type: 'generate-report'
           workflow-results: |
             {

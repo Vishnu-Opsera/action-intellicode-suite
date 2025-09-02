@@ -7,7 +7,7 @@ on:
     branches: [ main, develop ]
 
 env:
-  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+  CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   LLM_SERVICE_URL: ${{ secrets.LLM_SERVICE_URL || 'http://localhost:3000' }}
 
@@ -66,7 +66,7 @@ jobs:
         id: llm-analysis
         uses: your-org/llm-cicd-action@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           analysis-type: 'analyze'
           security-scan-results: '[]'
           quality-metrics: '[]'
@@ -105,7 +105,7 @@ jobs:
           # Send metrics to analytics API
           curl -X POST ${{ env.LLM_SERVICE_URL }}/api/analytics/logs/analyze/github-actions \
             -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -d "{
               \"logData\": {
                 \"repository\": \"${{ github.repository }}\",
@@ -144,7 +144,7 @@ jobs:
           # Send security metrics
           curl -X POST ${{ env.LLM_SERVICE_URL }}/api/analytics/metrics/security \
             -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -d "{
               \"repository\": \"${{ github.repository }}\",
               \"branch\": \"${{ github.ref_name }}\",
@@ -162,7 +162,7 @@ jobs:
           # Send quality metrics
           curl -X POST ${{ env.LLM_SERVICE_URL }}/api/analytics/metrics/quality \
             -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -d "{
               \"repository\": \"${{ github.repository }}\",
               \"branch\": \"${{ github.ref_name }}\",
@@ -186,7 +186,7 @@ jobs:
           # Log security gate trigger
           curl -X POST ${{ env.LLM_SERVICE_URL }}/api/analytics/logs/analyze/github-actions \
             -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -d "{
               \"logData\": {
                 \"repository\": \"${{ github.repository }}\",
@@ -223,7 +223,7 @@ jobs:
       - name: AI Test Generation
         uses: your-org/llm-cicd-action@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           analysis-type: 'generate-tests'
           source-files: |
             [
@@ -239,7 +239,7 @@ jobs:
           
           curl -X POST ${{ env.LLM_SERVICE_URL }}/api/analytics/metrics/quality \
             -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -d "{
               \"repository\": \"${{ github.repository }}\",
               \"branch\": \"${{ github.ref_name }}\",
@@ -262,7 +262,7 @@ jobs:
       - name: AI Deployment Strategy
         uses: your-org/llm-cicd-action@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           analysis-type: 'deploy'
           environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
           deployment-config: |
@@ -294,7 +294,7 @@ jobs:
           # Log deployment metrics
           curl -X POST ${{ env.LLM_SERVICE_URL }}/api/analytics/metrics/deployment \
             -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -d "{
               \"repository\": \"${{ github.repository }}\",
               \"branch\": \"${{ github.ref_name }}\",
@@ -322,17 +322,17 @@ jobs:
           
           # Get overview dashboard
           curl -s -X GET ${{ env.LLM_SERVICE_URL }}/api/dashboard/overview?days=30 \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -o dashboard-overview.json
           
           # Get security dashboard
           curl -s -X GET ${{ env.LLM_SERVICE_URL }}/api/dashboard/security?days=30 \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -o dashboard-security.json
           
           # Get deployment dashboard
           curl -s -X GET ${{ env.LLM_SERVICE_URL }}/api/dashboard/deployment?days=30 \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -o dashboard-deployment.json
           
           echo "📈 Dashboard data collected successfully"
@@ -343,7 +343,7 @@ jobs:
           
           # Generate comprehensive report
           curl -s -X GET ${{ env.LLM_SERVICE_URL }}/api/reports/comprehensive?days=30 \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -o comprehensive-report.json
           
           echo "📊 Comprehensive report generated successfully"
@@ -418,12 +418,12 @@ jobs:
           
           # Get real-time metrics
           curl -s -X GET ${{ env.LLM_SERVICE_URL }}/api/analytics/realtime/metrics \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -o realtime-metrics.json
           
           # Get real-time alerts
           curl -s -X GET ${{ env.LLM_SERVICE_URL }}/api/analytics/realtime/alerts \
-            -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+            -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
             -o realtime-alerts.json
           
           echo "📊 Analytics Summary:"
@@ -451,7 +451,7 @@ jobs:
             echo "Generating ${days}-day report..."
             
             curl -s -X GET ${{ env.LLM_SERVICE_URL }}/api/reports/comprehensive?days=${days} \
-              -H "Authorization: Bearer ${{ env.OPENAI_API_KEY }}" \
+              -H "Authorization: Bearer ${{ env.CLAUDE_API_KEY }}" \
               -o "historical-report-${days}days.json"
           done
           

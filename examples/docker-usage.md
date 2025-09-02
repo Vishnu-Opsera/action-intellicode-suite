@@ -14,7 +14,7 @@ docker pull ghcr.io/your-org/llm-cicd-service:latest
 docker run -d \
   --name llm-cicd-service \
   -p 3000:3000 \
-  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e CLAUDE_API_KEY="your-claude-api-key" \
   -e GITHUB_TOKEN="your-github-token" \
   ghcr.io/your-org/llm-cicd-service:latest
 ```
@@ -48,7 +48,7 @@ curl http://localhost:3000/api/status
 # Analyze code changes
 curl -X POST http://localhost:3000/api/analyze \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-openai-api-key" \
+  -H "Authorization: Bearer your-claude-api-key" \
   -d '{
     "diff": "diff --git a/src/App.tsx b/src/App.tsx\nindex 1234567..abcdefg 100644\n--- a/src/App.tsx\n+++ b/src/App.tsx\n@@ -1,3 +1,5 @@\n import React from \"react\";\n+import { useState } from \"react\";\n \n function App() {\n+  const [count, setCount] = useState(0);\n   return (\n     <div className=\"App\">\n       <h1>Hello World</h1>\n+      <button onClick={() => setCount(count + 1)}>Count: {count}</button>\n     </div>\n   );\n }",
     "githubContext": {
@@ -71,7 +71,7 @@ curl -X POST http://localhost:3000/api/analyze \
 # Generate intelligent report
 curl -X POST http://localhost:3000/api/generate-report \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-openai-api-key" \
+  -H "Authorization: Bearer your-claude-api-key" \
   -H "X-GitHub-Token: your-github-token" \
   -d '{
     "workflowResults": {
@@ -111,7 +111,7 @@ curl -X POST http://localhost:3000/api/generate-report \
 # Get deployment strategy recommendation
 curl -X POST http://localhost:3000/api/deploy \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-openai-api-key" \
+  -H "Authorization: Bearer your-claude-api-key" \
   -d '{
     "environment": "production",
     "analysisResults": {
@@ -134,7 +134,7 @@ curl -X POST http://localhost:3000/api/deploy \
 # Generate unit tests
 curl -X POST http://localhost:3000/api/generate-tests \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-openai-api-key" \
+  -H "Authorization: Bearer your-claude-api-key" \
   -d '{
     "sourceFiles": [
       {
@@ -153,7 +153,7 @@ curl -X POST http://localhost:3000/api/generate-tests \
 # Execute multiple operations in one call
 curl -X POST http://localhost:3000/api/batch \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-openai-api-key" \
+  -H "Authorization: Bearer your-claude-api-key" \
   -H "X-GitHub-Token: your-github-token" \
   -d '{
     "operations": [
@@ -197,7 +197,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - CLAUDE_API_KEY=${CLAUDE_API_KEY}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
       - NODE_ENV=production
       - PORT=3000
@@ -220,7 +220,7 @@ Run with Docker Compose:
 
 ```bash
 # Create .env file with your API keys
-echo "OPENAI_API_KEY=your-openai-api-key" > .env
+echo "CLAUDE_API_KEY=your-claude-api-key" > .env
 echo "GITHUB_TOKEN=your-github-token" >> .env
 
 # Start the service
@@ -260,11 +260,11 @@ spec:
         ports:
         - containerPort: 3000
         env:
-        - name: OPENAI_API_KEY
+        - name: CLAUDE_API_KEY
           valueFrom:
             secretKeyRef:
               name: llm-cicd-secrets
-              key: openai-api-key
+              key: claude-api-key
         - name: GITHUB_TOKEN
           valueFrom:
             secretKeyRef:
@@ -313,7 +313,7 @@ metadata:
   name: llm-cicd-secrets
 type: Opaque
 data:
-  openai-api-key: <base64-encoded-openai-api-key>
+  claude-api-key: <base64-encoded-claude-api-key>
   github-token: <base64-encoded-github-token>
 ```
 
@@ -322,7 +322,7 @@ Deploy to Kubernetes:
 ```bash
 # Create the secret
 kubectl create secret generic llm-cicd-secrets \
-  --from-literal=openai-api-key=your-openai-api-key \
+  --from-literal=claude-api-key=your-claude-api-key \
   --from-literal=github-token=your-github-token
 
 # Deploy the service
@@ -381,7 +381,7 @@ curl -f http://localhost:3000/health || echo "Service is down"
    docker logs llm-cicd-service
    
    # Verify environment variables
-   docker exec llm-cicd-service env | grep -E "(OPENAI|GITHUB)"
+   docker exec llm-cicd-service env | grep -E "(CLAUDE|GITHUB)"
    ```
 
 2. **API calls failing**
@@ -409,7 +409,7 @@ Run the container in debug mode:
 ```bash
 docker run -it --rm \
   -p 3000:3000 \
-  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e CLAUDE_API_KEY="your-claude-api-key" \
   -e NODE_ENV=development \
   -e DEBUG=* \
   ghcr.io/your-org/llm-cicd-service:latest
@@ -425,14 +425,14 @@ docker run -it --rm \
 
 ```bash
 # Use Docker secrets
-echo "your-openai-api-key" | docker secret create openai-api-key -
+echo "your-claude-api-key" | docker secret create claude-api-key -
 echo "your-github-token" | docker secret create github-token -
 
 docker service create \
   --name llm-cicd-service \
-  --secret openai-api-key \
+  --secret claude-api-key \
   --secret github-token \
-  -e OPENAI_API_KEY_FILE=/run/secrets/openai-api-key \
+  -e CLAUDE_API_KEY_FILE=/run/secrets/claude-api-key \
   -e GITHUB_TOKEN_FILE=/run/secrets/github-token \
   -p 3000:3000 \
   ghcr.io/your-org/llm-cicd-service:latest

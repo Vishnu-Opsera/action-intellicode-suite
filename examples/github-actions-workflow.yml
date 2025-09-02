@@ -7,7 +7,7 @@ on:
     branches: [ main, develop ]
 
 env:
-  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+  CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
@@ -62,7 +62,7 @@ jobs:
         id: llm-analysis
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
           analysis-type: 'analyze'
           security-scan-results: '[]'  # Add your security scan results here
@@ -108,7 +108,7 @@ jobs:
       - name: Generate Unit Tests
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           analysis-type: 'generate-tests'
           source-files: ${{ steps.find-files.outputs.source-files }}
           coverage-threshold: '70'
@@ -139,7 +139,7 @@ jobs:
         if: github.ref != 'refs/heads/main'
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
           analysis-type: 'deploy'
           environment: 'staging'
@@ -149,7 +149,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
           analysis-type: 'deploy'
           environment: 'production'
@@ -168,7 +168,7 @@ jobs:
       - name: Generate LLM Report
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
           analysis-type: 'generate-report'
           workflow-results: |
@@ -219,7 +219,7 @@ jobs:
       - name: Execute Batch LLM Operations
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ env.OPENAI_API_KEY }}
+          claude-api-key: ${{ env.CLAUDE_API_KEY }}
           github-token: ${{ env.GITHUB_TOKEN }}
           analysis-type: 'batch'
           batch-operations: |

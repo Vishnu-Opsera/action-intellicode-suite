@@ -74,7 +74,7 @@ test_image() {
     # Start the container
     CONTAINER_ID=$(docker run -d \
         -p 3000:3000 \
-        -e OPENAI_API_KEY="test-key" \
+        -e CLAUDE_API_KEY="test-key" \
         -e NODE_ENV=production \
         "${FULL_IMAGE_NAME}")
     
@@ -162,7 +162,7 @@ run_local() {
     docker run -d \
         --name "${IMAGE_NAME}" \
         -p 3000:3000 \
-        -e OPENAI_API_KEY="${OPENAI_API_KEY:-test-key}" \
+        -e CLAUDE_API_KEY="${CLAUDE_API_KEY:-test-key}" \
         -e GITHUB_TOKEN="${GITHUB_TOKEN:-test-token}" \
         -e NODE_ENV=production \
         "${FULL_IMAGE_NAME}"
@@ -200,7 +200,7 @@ show_usage() {
     echo "  $0 all v1.0.0"
     echo ""
     echo "Environment Variables:"
-    echo "  OPENAI_API_KEY    OpenAI API key for testing"
+    echo "  CLAUDE_API_KEY    Claude API key for testing"
     echo "  GITHUB_TOKEN      GitHub token for testing"
     echo "  REGISTRY          Docker registry (default: ghcr.io)"
     echo "  ORGANIZATION      Organization name (default: your-org)"

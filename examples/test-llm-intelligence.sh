@@ -14,10 +14,10 @@ NC='\033[0m'
 echo -e "${BLUE}🤖 Testing LLM Intelligence Capabilities${NC}"
 echo "================================================"
 
-# Check if OpenAI API key is set
-if [ -z "$OPENAI_API_KEY" ]; then
-    echo -e "${YELLOW}⚠️  OPENAI_API_KEY not set. Please set it to test LLM features.${NC}"
-    echo "export OPENAI_API_KEY='your-api-key'"
+# Check if Claude API key is set
+if [ -z "$CLAUDE_API_KEY" ]; then
+    echo -e "${YELLOW}⚠️  CLAUDE_API_KEY not set. Please set it to test LLM features.${NC}"
+    echo "export CLAUDE_API_KEY='your-api-key'"
     exit 1
 fi
 
@@ -25,7 +25,7 @@ fi
 echo -e "${BLUE}🚀 Starting LLM service container...${NC}"
 CONTAINER_ID=$(docker run -d \
     -p 3000:3000 \
-    -e OPENAI_API_KEY="$OPENAI_API_KEY" \
+    -e CLAUDE_API_KEY="$CLAUDE_API_KEY" \
     -e NODE_ENV=production \
     llm-cicd-service:latest 2>/dev/null || echo "")
 
@@ -34,7 +34,7 @@ if [ -z "$CONTAINER_ID" ]; then
     docker build -t llm-cicd-service:latest .
     CONTAINER_ID=$(docker run -d \
         -p 3000:3000 \
-        -e OPENAI_API_KEY="$OPENAI_API_KEY" \
+        -e CLAUDE_API_KEY="$CLAUDE_API_KEY" \
         -e NODE_ENV=production \
         llm-cicd-service:latest)
 fi
@@ -75,7 +75,7 @@ index 1234567..abcdefg 100644
 
 ANALYSIS_RESPONSE=$(curl -s -X POST http://localhost:3000/api/analyze \
     -H "Content-Type: application/json" \
-    -H "Authorization: Bearer $OPENAI_API_KEY" \
+    -H "Authorization: Bearer $CLAUDE_API_KEY" \
     -d "{
         \"diff\": \"$VULNERABLE_CODE_DIFF\",
         \"githubContext\": {
@@ -101,7 +101,7 @@ echo "=================================="
 echo -e "${YELLOW}Test 2: Generating tests for React component${NC}"
 TEST_RESPONSE=$(curl -s -X POST http://localhost:3000/api/generate-tests \
     -H "Content-Type: application/json" \
-    -H "Authorization: Bearer $OPENAI_API_KEY" \
+    -H "Authorization: Bearer $CLAUDE_API_KEY" \
     -d '{
         "sourceFiles": [
             {
@@ -124,7 +124,7 @@ echo "======================================"
 echo -e "${YELLOW}Test 3: AI deployment strategy recommendation${NC}"
 DEPLOYMENT_RESPONSE=$(curl -s -X POST http://localhost:3000/api/deploy \
     -H "Content-Type: application/json" \
-    -H "Authorization: Bearer $OPENAI_API_KEY" \
+    -H "Authorization: Bearer $CLAUDE_API_KEY" \
     -d '{
         "environment": "production",
         "analysisResults": {
@@ -151,7 +151,7 @@ echo "=================================="
 echo -e "${YELLOW}Test 4: Generating intelligent CI/CD report${NC}"
 REPORT_RESPONSE=$(curl -s -X POST http://localhost:3000/api/generate-report \
     -H "Content-Type: application/json" \
-    -H "Authorization: Bearer $OPENAI_API_KEY" \
+    -H "Authorization: Bearer $CLAUDE_API_KEY" \
     -d '{
         "workflowResults": {
             "build": "success",
@@ -201,7 +201,7 @@ echo "==============================="
 echo -e "${YELLOW}Test 5: Executing batch AI operations${NC}"
 BATCH_RESPONSE=$(curl -s -X POST http://localhost:3000/api/batch \
     -H "Content-Type: application/json" \
-    -H "Authorization: Bearer $OPENAI_API_KEY" \
+    -H "Authorization: Bearer $CLAUDE_API_KEY" \
     -d '{
         "operations": [
             {

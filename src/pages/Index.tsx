@@ -289,7 +289,7 @@ export default function Index() {
             </div>
             <div className="flex items-center space-x-2">
               <Brain className="h-8 w-8 text-purple-600" />
-              <span className="text-lg font-semibold">OpenAI GPT</span>
+              <span className="text-lg font-semibold">Claude AI</span>
             </div>
             <div className="flex items-center space-x-2">
               <LineChart className="h-8 w-8 text-orange-600" />

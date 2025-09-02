@@ -6,8 +6,8 @@ branding:
   color: 'blue'
 
 inputs:
-  openai-api-key:
-    description: 'OpenAI API key for LLM functionality'
+  claude-api-key:
+    description: 'Claude API key for LLM functionality'
     required: true
   github-token:
     description: 'GitHub token for repository access'
@@ -91,7 +91,7 @@ runs:
         # Start the container
         CONTAINER_ID=$(docker run -d \
           -p ${{ inputs.service-port }}:3000 \
-          -e OPENAI_API_KEY="${{ inputs.openai-api-key }}" \
+          -e CLAUDE_API_KEY="${{ inputs.claude-api-key }}" \
           -e GITHUB_TOKEN="${{ inputs.github-token }}" \
           -e NODE_ENV=production \
           ${{ inputs.container-image }})
@@ -177,7 +177,7 @@ runs:
         # Make API call
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
-          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "Authorization: Bearer ${{ inputs.claude-api-key }}" \
           -H "X-GitHub-Token: ${{ inputs.github-token }}" \
           -d "$PAYLOAD" \
           --max-time ${{ inputs.timeout }} \
@@ -241,7 +241,7 @@ runs:
         # Make API call
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
-          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "Authorization: Bearer ${{ inputs.claude-api-key }}" \
           -H "X-GitHub-Token: ${{ inputs.github-token }}" \
           -d "$PAYLOAD" \
           --max-time ${{ inputs.timeout }} \
@@ -288,7 +288,7 @@ runs:
         # Make API call
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
-          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "Authorization: Bearer ${{ inputs.claude-api-key }}" \
           -H "X-GitHub-Token: ${{ inputs.github-token }}" \
           -d "$PAYLOAD" \
           --max-time ${{ inputs.timeout }} \
@@ -332,7 +332,7 @@ runs:
         # Make API call
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
-          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "Authorization: Bearer ${{ inputs.claude-api-key }}" \
           -d "$PAYLOAD" \
           --max-time ${{ inputs.timeout }} \
           "$SERVICE_URL/api/generate-tests")
@@ -376,7 +376,7 @@ runs:
         # Make API call
         RESPONSE=$(curl -s -X POST \
           -H "Content-Type: application/json" \
-          -H "Authorization: Bearer ${{ inputs.openai-api-key }}" \
+          -H "Authorization: Bearer ${{ inputs.claude-api-key }}" \
           -H "X-GitHub-Token: ${{ inputs.github-token }}" \
           -d "$PAYLOAD" \
           --max-time ${{ inputs.timeout }} \

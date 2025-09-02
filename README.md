@@ -42,7 +42,7 @@ jobs:
       - name: LLM Code Analysis
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
           analysis-type: 'analyze'
           security-scan-results: '[]'
           quality-metrics: '[]'
@@ -51,7 +51,7 @@ jobs:
         if: steps.llm-analysis.outputs.deployment-approved == 'true'
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
           analysis-type: 'generate-tests'
           source-files: '[{"path": "src/components/Button.tsx", "content": "..."}]'
 ```
@@ -62,7 +62,7 @@ jobs:
 # Pull and run the container
 docker run -d \
   -p 3000:3000 \
-  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e CLAUDE_API_KEY="your-claude-api-key" \
   -e GITHUB_TOKEN="your-github-token" \
   ghcr.io/terranest/action-intellicode-suite:latest
 
@@ -86,7 +86,7 @@ GET /api/status
 ```http
 POST /api/analyze
 Content-Type: application/json
-Authorization: Bearer YOUR_OPENAI_API_KEY
+Authorization: Bearer YOUR_CLAUDE_API_KEY
 
 {
   "diff": "git diff content...",
@@ -104,7 +104,7 @@ Authorization: Bearer YOUR_OPENAI_API_KEY
 ```http
 POST /api/generate-report
 Content-Type: application/json
-Authorization: Bearer YOUR_OPENAI_API_KEY
+Authorization: Bearer YOUR_CLAUDE_API_KEY
 X-GitHub-Token: YOUR_GITHUB_TOKEN
 
 {
@@ -121,7 +121,7 @@ X-GitHub-Token: YOUR_GITHUB_TOKEN
 ```http
 POST /api/deploy
 Content-Type: application/json
-Authorization: Bearer YOUR_OPENAI_API_KEY
+Authorization: Bearer YOUR_CLAUDE_API_KEY
 
 {
   "environment": "production",
@@ -138,7 +138,7 @@ Authorization: Bearer YOUR_OPENAI_API_KEY
 ```http
 POST /api/generate-tests
 Content-Type: application/json
-Authorization: Bearer YOUR_OPENAI_API_KEY
+Authorization: Bearer YOUR_CLAUDE_API_KEY
 
 {
   "sourceFiles": [
@@ -156,7 +156,7 @@ Authorization: Bearer YOUR_OPENAI_API_KEY
 ```http
 POST /api/batch
 Content-Type: application/json
-Authorization: Bearer YOUR_OPENAI_API_KEY
+Authorization: Bearer YOUR_CLAUDE_API_KEY
 
 {
   "operations": [
@@ -208,7 +208,7 @@ GET /api/reports/comprehensive?days=30
 ```http
 POST /api/analytics/logs/analyze/github-actions
 Content-Type: application/json
-Authorization: Bearer YOUR_OPENAI_API_KEY
+Authorization: Bearer YOUR_CLAUDE_API_KEY
 
 {
   "logData": {
@@ -231,7 +231,7 @@ Authorization: Bearer YOUR_OPENAI_API_KEY
 
 | Variable | Description | Required | Default |
 |----------|-------------|----------|---------|
-| `OPENAI_API_KEY` | OpenAI API key for LLM functionality | Yes | - |
+| `CLAUDE_API_KEY` | Claude API key for LLM functionality | Yes | - |
 | `GITHUB_TOKEN` | GitHub token for repository access | No | - |
 | `PORT` | Service port | No | 3000 |
 | `NODE_ENV` | Node environment | No | production |
@@ -241,7 +241,7 @@ Authorization: Bearer YOUR_OPENAI_API_KEY
 
 | Input | Description | Required | Default |
 |-------|-------------|----------|---------|
-| `openai-api-key` | OpenAI API key | Yes | - |
+| `claude-api-key` | Claude API key | Yes | - |
 | `github-token` | GitHub token | No | `${{ github.token }}` |
 | `analysis-type` | Type of analysis to perform | No | analyze |
 | `environment` | Target environment | No | staging |
@@ -317,7 +317,7 @@ docker build -t llm-cicd-service .
 
 # Run locally
 docker run -p 3000:3000 \
-  -e OPENAI_API_KEY="your-key" \
+  -e CLAUDE_API_KEY="your-key" \
   llm-cicd-service
 ```
 

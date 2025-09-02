@@ -7,7 +7,7 @@ class LLMReportGenerator {
   constructor() {
     this.workflowResults = JSON.parse(process.env.WORKFLOW_RESULTS || '{}');
     this.githubToken = process.env.GITHUB_TOKEN;
-    this.openaiApiKey = process.env.OPENAI_API_KEY;
+    this.claudeApiKey = process.env.CLAUDE_API_KEY;
   }
 
   async generateReport() {
@@ -137,18 +137,18 @@ class LLMReportGenerator {
     const prompt = this.buildSummaryPrompt(reportData);
     
     try {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.openaiApiKey}`,
+          'x-api-key': this.claudeApiKey,
           'Content-Type': 'application/json',
+          'anthropic-version': '2023-06-01'
         },
         body: JSON.stringify({
-          model: 'gpt-4-turbo-preview',
-          messages: [
-            {
-              role: 'system',
-              content: `You are an expert DevOps engineer and security analyst. Generate an intelligent, actionable summary of CI/CD pipeline results.
+          model: 'claude-3-5-sonnet-20241022',
+          max_tokens: 1500,
+          temperature: 0.3,
+          system: `You are an expert DevOps engineer and security analyst. Generate an intelligent, actionable summary of CI/CD pipeline results.
 
 Provide:
 1. Executive summary (2-3 sentences)
@@ -157,21 +157,19 @@ Provide:
 4. Next steps and action items
 5. Trends and patterns if multiple runs are analyzed
 
-Be concise, professional, and focus on actionable insights.`
-            },
+Be concise, professional, and focus on actionable insights.`,
+          messages: [
             {
               role: 'user',
               content: prompt
             }
-          ],
-          temperature: 0.3,
-          max_tokens: 1500
+          ]
         })
       });
 
       if (response.ok) {
         const data = await response.json();
-        return data.choices[0].message.content;
+        return data.content[0].text;
       }
     } catch (error) {
       console.log('LLM summary generation failed, using fallback');

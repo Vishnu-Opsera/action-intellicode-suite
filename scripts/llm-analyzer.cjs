@@ -6,7 +6,7 @@ const { execSync } = require('child_process');
 
 class LLMAnalyzer {
   constructor() {
-    this.openaiApiKey = process.env.OPENAI_API_KEY;
+    this.claudeApiKey = process.env.CLAUDE_API_KEY;
     this.githubContext = JSON.parse(process.env.GITHUB_CONTEXT || '{}');
     this.securityFindings = [];
     this.codeQualityIssues = [];
@@ -114,42 +114,40 @@ class LLMAnalyzer {
   async performLLMAnalysis(diff) {
     const prompt = this.buildAnalysisPrompt(diff);
     
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.openaiApiKey}`,
+        'x-api-key': this.claudeApiKey,
         'Content-Type': 'application/json',
+        'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
-        model: 'gpt-4-turbo-preview',
+        model: 'claude-3-5-sonnet-20241022',
+        max_tokens: 2000,
+        temperature: 0.1,
+        system: `You are an expert security engineer and code reviewer. Analyze code changes for:
+        1. Security vulnerabilities and potential exploits
+        2. Code quality issues and anti-patterns  
+        3. Performance implications
+        4. Test coverage gaps
+        5. Risk assessment for deployment
+        
+        Respond with JSON containing: security_risk (low/medium/high/critical), code_quality_score (1-10), deployment_risk (low/medium/high), recommendations array, and test_coverage_needed (true/false).`,
         messages: [
-          {
-            role: 'system',
-            content: `You are an expert security engineer and code reviewer. Analyze code changes for:
-            1. Security vulnerabilities and potential exploits
-            2. Code quality issues and anti-patterns  
-            3. Performance implications
-            4. Test coverage gaps
-            5. Risk assessment for deployment
-            
-            Respond with JSON containing: security_risk (low/medium/high/critical), code_quality_score (1-10), deployment_risk (low/medium/high), recommendations array, and test_coverage_needed (true/false).`
-          },
           {
             role: 'user',
             content: prompt
           }
-        ],
-        temperature: 0.1,
-        max_tokens: 2000
+        ]
       })
     });
 
     if (!response.ok) {
-      throw new Error(`OpenAI API error: ${response.statusText}`);
+      throw new Error(`Claude API error: ${response.statusText}`);
     }
 
     const data = await response.json();
-    return JSON.parse(data.choices[0].message.content);
+    return JSON.parse(data.content[0].text);
   }
 
   buildAnalysisPrompt(diff) {

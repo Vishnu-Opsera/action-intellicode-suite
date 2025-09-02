@@ -5,7 +5,7 @@ This guide provides step-by-step instructions for deploying the LLM-Powered CI/C
 ## 📋 Prerequisites
 
 - Docker installed and running
-- OpenAI API key
+- Claude API key
 - GitHub token (optional, for enhanced features)
 - Access to a container registry (GitHub Container Registry, Docker Hub, etc.)
 
@@ -52,7 +52,7 @@ docker push ghcr.io/terranest/action-intellicode-suite:latest
 docker run -d \
   --name llm-cicd-service \
   -p 3000:3000 \
-  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e CLAUDE_API_KEY="your-claude-api-key" \
   -e GITHUB_TOKEN="your-github-token" \
   -e NODE_ENV=production \
   llm-cicd-service:latest
@@ -77,7 +77,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - CLAUDE_API_KEY=${CLAUDE_API_KEY}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
       - NODE_ENV=production
       - PORT=3000
@@ -100,7 +100,7 @@ Deploy:
 
 ```bash
 # Create environment file
-echo "OPENAI_API_KEY=your-openai-api-key" > .env
+echo "CLAUDE_API_KEY=your-claude-api-key" > .env
 echo "GITHUB_TOKEN=your-github-token" >> .env
 
 # Start services
@@ -137,11 +137,11 @@ spec:
         ports:
         - containerPort: 3000
         env:
-        - name: OPENAI_API_KEY
+        - name: CLAUDE_API_KEY
           valueFrom:
             secretKeyRef:
               name: llm-cicd-secrets
-              key: openai-api-key
+              key: claude-api-key
         - name: GITHUB_TOKEN
           valueFrom:
             secretKeyRef:
@@ -190,7 +190,7 @@ metadata:
   name: llm-cicd-secrets
 type: Opaque
 data:
-  openai-api-key: <base64-encoded-openai-api-key>
+  claude-api-key: <base64-encoded-claude-api-key>
   github-token: <base64-encoded-github-token>
 ```
 
@@ -199,7 +199,7 @@ Deploy to Kubernetes:
 ```bash
 # Create secrets
 kubectl create secret generic llm-cicd-secrets \
-  --from-literal=openai-api-key=your-openai-api-key \
+  --from-literal=claude-api-key=your-claude-api-key \
   --from-literal=github-token=your-github-token
 
 # Deploy
@@ -256,7 +256,7 @@ jobs:
       - name: LLM Code Analysis
         uses: Terranest/action-intellicode-suite@v1
         with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
           analysis-type: 'analyze'
 ```
 
@@ -266,7 +266,7 @@ jobs:
 
 | Variable | Description | Required | Example |
 |----------|-------------|----------|---------|
-| `OPENAI_API_KEY` | OpenAI API key | Yes | `sk-...` |
+| `CLAUDE_API_KEY` | Claude API key | Yes | `sk-ant-...` |
 | `GITHUB_TOKEN` | GitHub token | No | `ghp_...` |
 | `NODE_ENV` | Environment | No | `production` |
 | `PORT` | Service port | No | `3000` |
@@ -277,15 +277,15 @@ jobs:
 #### Docker Secrets
 ```bash
 # Create secrets
-echo "your-openai-api-key" | docker secret create openai-api-key -
+echo "your-claude-api-key" | docker secret create claude-api-key -
 echo "your-github-token" | docker secret create github-token -
 
 # Use in service
 docker service create \
   --name llm-cicd-service \
-  --secret openai-api-key \
+  --secret claude-api-key \
   --secret github-token \
-  -e OPENAI_API_KEY_FILE=/run/secrets/openai-api-key \
+  -e CLAUDE_API_KEY_FILE=/run/secrets/claude-api-key \
   -e GITHUB_TOKEN_FILE=/run/secrets/github-token \
   -p 3000:3000 \
   ghcr.io/your-org/llm-cicd-service:latest
@@ -295,16 +295,16 @@ docker service create \
 ```bash
 # Create secret
 kubectl create secret generic llm-cicd-secrets \
-  --from-literal=openai-api-key=your-openai-api-key \
+  --from-literal=claude-api-key=your-claude-api-key \
   --from-literal=github-token=your-github-token
 
 # Reference in deployment
 env:
-- name: OPENAI_API_KEY
+- name: CLAUDE_API_KEY
   valueFrom:
     secretKeyRef:
       name: llm-cicd-secrets
-      key: openai-api-key
+      key: claude-api-key
 ```
 
 ## 📊 Monitoring and Observability
@@ -369,7 +369,7 @@ docker rm llm-cicd-service
 docker run -d \
   --name llm-cicd-service \
   -p 3000:3000 \
-  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e CLAUDE_API_KEY="your-claude-api-key" \
   -e GITHUB_TOKEN="your-github-token" \
   ghcr.io/your-org/llm-cicd-service:latest
 ```
@@ -426,7 +426,7 @@ Run with debug logging:
 ```bash
 docker run -it --rm \
   -p 3000:3000 \
-  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e CLAUDE_API_KEY="your-claude-api-key" \
   -e NODE_ENV=development \
   -e DEBUG=* \
   ghcr.io/your-org/llm-cicd-service:latest
@@ -443,7 +443,7 @@ docker service create \
   --name llm-cicd-service \
   --replicas 3 \
   --publish 3000:3000 \
-  -e OPENAI_API_KEY="your-openai-api-key" \
+  -e CLAUDE_API_KEY="your-claude-api-key" \
   ghcr.io/your-org/llm-cicd-service:latest
 ```
 
@@ -490,7 +490,7 @@ curl http://localhost:3000/api/status
 # 3. Test analysis endpoint
 curl -X POST http://localhost:3000/api/analyze \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer your-openai-api-key" \
+  -H "Authorization: Bearer your-claude-api-key" \
   -d '{"diff": "test diff", "githubContext": {}}'
 
 # 4. Check logs

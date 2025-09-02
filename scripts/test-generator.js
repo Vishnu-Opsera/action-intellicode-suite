@@ -6,7 +6,7 @@ const { execSync } = require('child_process');
 
 class LLMTestGenerator {
   constructor() {
-    this.openaiApiKey = process.env.OPENAI_API_KEY;
+    this.claudeApiKey = process.env.CLAUDE_API_KEY;
     this.srcDir = path.join(process.cwd(), 'src');
     this.testDir = path.join(process.cwd(), 'src', '__tests__');
   }
@@ -127,18 +127,18 @@ class LLMTestGenerator {
   async generateTestCode(sourceCode, filePath) {
     const prompt = this.buildTestPrompt(sourceCode, filePath);
     
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.openaiApiKey}`,
+        'x-api-key': this.claudeApiKey,
         'Content-Type': 'application/json',
+        'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
-        model: 'gpt-4-turbo-preview',
-        messages: [
-          {
-            role: 'system',
-            content: `You are an expert test engineer. Generate comprehensive unit tests for the provided code.
+        model: 'claude-3-5-sonnet-20241022',
+        max_tokens: 3000,
+        temperature: 0.2,
+        system: `You are an expert test engineer. Generate comprehensive unit tests for the provided code.
 
 Requirements:
 - Use Jest and React Testing Library for React components
@@ -150,24 +150,22 @@ Requirements:
 - Include setup and teardown as needed
 - Use TypeScript if the source is TypeScript
 
-Return only the test code, no explanations.`
-          },
+Return only the test code, no explanations.`,
+        messages: [
           {
             role: 'user',
             content: prompt
           }
-        ],
-        temperature: 0.2,
-        max_tokens: 3000
+        ]
       })
     });
 
     if (!response.ok) {
-      throw new Error(`OpenAI API error: ${response.statusText}`);
+      throw new Error(`Claude API error: ${response.statusText}`);
     }
 
     const data = await response.json();
-    return data.choices[0].message.content;
+    return data.content[0].text;
   }
 
   buildTestPrompt(sourceCode, filePath) {
