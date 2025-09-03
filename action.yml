@@ -163,12 +163,14 @@ runs:
         
         SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
         
-        # Prepare request payload with proper JSON escaping
-        GIT_DIFF_CONTENT=$(cat /tmp/git-diff.txt | sed 's/\\/\\\\/g' | sed 's/"/\\"/g' | tr '\n' '\\n')
+        # Prepare request payload with robust JSON escaping
+        # Use printf to properly escape the git diff content
+        GIT_DIFF_CONTENT=$(printf '%s\n' "$(cat /tmp/git-diff.txt)" | sed 's/\\/\\\\/g; s/"/\\"/g; s/	/\\t/g; s/$/\\n/' | tr -d '\n' | sed 's/\\n$//')
         SECURITY_FINDINGS='${{ inputs.security-scan-results || '[]' }}'
         QUALITY_METRICS='${{ inputs.quality-metrics || '[]' }}'
         
-        PAYLOAD=$(cat <<EOF
+        # Create a temporary JSON file to avoid shell escaping issues
+        cat > /tmp/request-payload.json <<EOF
         {
           "diff": "$GIT_DIFF_CONTENT",
           "githubContext": $(cat /tmp/github-context.json),
@@ -176,7 +178,8 @@ runs:
           "codeQualityIssues": $QUALITY_METRICS
         }
         EOF
-        )
+        
+        PAYLOAD=$(cat /tmp/request-payload.json)
         
         # Make API call
         RESPONSE=$(curl -s -X POST \
