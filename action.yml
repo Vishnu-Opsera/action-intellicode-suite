@@ -163,23 +163,23 @@ runs:
         
         SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
         
-        # Prepare request payload with robust JSON escaping
-        # Use printf to properly escape the git diff content
-        GIT_DIFF_CONTENT=$(printf '%s\n' "$(cat /tmp/git-diff.txt)" | sed 's/\\/\\\\/g; s/"/\\"/g; s/	/\\t/g; s/$/\\n/' | tr -d '\n' | sed 's/\\n$//')
+        # Prepare request payload using base64 encoding to avoid JSON escaping issues
+        GIT_DIFF_B64=$(base64 -w 0 /tmp/git-diff.txt)
         SECURITY_FINDINGS='${{ inputs.security-scan-results || '[]' }}'
         QUALITY_METRICS='${{ inputs.quality-metrics || '[]' }}'
         
-        # Create a temporary JSON file to avoid shell escaping issues
-        cat > /tmp/request-payload.json <<EOF
-        {
-          "diff": "$GIT_DIFF_CONTENT",
-          "githubContext": $(cat /tmp/github-context.json),
-          "securityFindings": $SECURITY_FINDINGS,
-          "codeQualityIssues": $QUALITY_METRICS
-        }
-        EOF
-        
-        PAYLOAD=$(cat /tmp/request-payload.json)
+        # Create JSON payload with base64 encoded diff
+        PAYLOAD=$(jq -n \
+          --arg diff_b64 "$GIT_DIFF_B64" \
+          --slurpfile githubContext /tmp/github-context.json \
+          --argjson securityFindings "$SECURITY_FINDINGS" \
+          --argjson codeQualityIssues "$QUALITY_METRICS" \
+          '{
+            diff_b64: $diff_b64,
+            githubContext: $githubContext[0],
+            securityFindings: $securityFindings,
+            codeQualityIssues: $codeQualityIssues
+          }')
         
         # Make API call
         RESPONSE=$(curl -s -X POST \

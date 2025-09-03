@@ -20,8 +20,19 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Initialize analytics
-const analyticsAPI = new AnalyticsAPI();
-const metricsCollector = new MetricsCollector();
+let analyticsAPI, metricsCollector;
+try {
+  analyticsAPI = new AnalyticsAPI();
+  metricsCollector = new MetricsCollector();
+} catch (error) {
+  console.warn('Analytics initialization failed:', error.message);
+  // Create minimal fallback objects
+  analyticsAPI = { router: require('express').Router() };
+  metricsCollector = { 
+    collectSecurityMetrics: () => ({}), 
+    collectQualityMetrics: () => ({}) 
+  };
+}
 
 // Security middleware
 app.use(helmet({
@@ -90,13 +101,27 @@ app.post('/api/analyze', async (req, res) => {
   try {
     const { 
       diff, 
+      diff_b64,
       githubContext, 
       securityFindings = [], 
       codeQualityIssues = [] 
     } = req.body;
 
+    // Decode base64 diff if provided, otherwise use regular diff
+    let actualDiff = diff;
+    if (diff_b64) {
+      try {
+        actualDiff = Buffer.from(diff_b64, 'base64').toString('utf-8');
+      } catch (error) {
+        console.error('Error decoding base64 diff:', error);
+        return res.status(400).json({
+          error: 'Invalid base64 encoded diff'
+        });
+      }
+    }
+
     // Validate required fields
-    if (!diff && !githubContext) {
+    if (!actualDiff && !githubContext) {
       return res.status(400).json({
         error: 'Missing required fields: diff or githubContext'
       });
@@ -121,7 +146,7 @@ app.post('/api/analyze', async (req, res) => {
     }
 
     // Perform analysis
-    const analysis = await analyzer.performLLMAnalysis(diff || '');
+    const analysis = await analyzer.performLLMAnalysis(actualDiff || '');
     const deploymentDecision = await analyzer.makeDeploymentDecision(analysis);
 
     // Collect metrics
@@ -141,9 +166,17 @@ app.post('/api/analyze', async (req, res) => {
 
   } catch (error) {
     console.error('Analysis error:', error);
+    console.error('Error stack:', error.stack);
+    console.error('Request body:', req.body);
+    console.error('Environment variables:', {
+      OPENAI_API_KEY: process.env.OPENAI_API_KEY ? 'SET' : 'NOT SET',
+      GITHUB_TOKEN: process.env.GITHUB_TOKEN ? 'SET' : 'NOT SET',
+      NODE_ENV: process.env.NODE_ENV
+    });
     res.status(500).json({
       error: 'Analysis failed',
       message: error.message,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
       timestamp: new Date().toISOString()
     });
   }
@@ -371,9 +404,14 @@ app.post('/api/batch', async (req, res) => {
 // Error handling middleware
 app.use((error, req, res, next) => {
   console.error('Unhandled error:', error);
+  console.error('Error stack:', error.stack);
+  console.error('Request URL:', req.url);
+  console.error('Request method:', req.method);
+  console.error('Request headers:', req.headers);
   res.status(500).json({
     error: 'Internal server error',
     message: error.message,
+    stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
     timestamp: new Date().toISOString()
   });
 });
