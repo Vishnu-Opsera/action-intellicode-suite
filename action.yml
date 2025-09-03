@@ -46,7 +46,7 @@ inputs:
   container-image:
     description: 'Docker image to use for the LLM service'
     required: false
-    default: 'ghcr.io/terranest/action-intellicode-suite:latest'
+    default: 'ghcr.io/srinath89/action-intellicode-suite:latest'
   service-port:
     description: 'Port for the LLM service'
     required: false
