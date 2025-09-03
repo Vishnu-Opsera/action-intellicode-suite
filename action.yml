@@ -232,7 +232,38 @@ runs:
       run: |
         echo "📊 Generating intelligent report..."
         
-        SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
+        # Start a new container for report generation
+        echo "🚀 Starting LLM service for report generation..."
+        docker pull ${{ inputs.container-image }}
+        
+        CONTAINER_ID=$(docker run -d \
+          -p 3001:3000 \
+          -e OPENAI_API_KEY="${{ inputs.openai-api-key }}" \
+          -e GITHUB_TOKEN="${{ inputs.github-token }}" \
+          -e NODE_ENV=production \
+          ${{ inputs.container-image }})
+        
+        echo "container-id=$CONTAINER_ID" >> $GITHUB_OUTPUT
+        
+        # Wait for service to be ready
+        echo "⏳ Waiting for service to be ready..."
+        for i in {1..30}; do
+          if curl -f -s "http://localhost:3001/health" > /dev/null; then
+            echo "✅ Service is ready!"
+            break
+          fi
+          echo "Waiting... ($i/30)"
+          sleep 2
+        done
+        
+        # Verify service is running
+        if ! curl -f -s "http://localhost:3001/health" > /dev/null; then
+          echo "❌ Service failed to start"
+          docker logs $CONTAINER_ID
+          exit 1
+        fi
+        
+        SERVICE_URL="http://localhost:3001"
         
         # Prepare request payload
         PAYLOAD=$(cat <<EOF
@@ -272,8 +303,15 @@ runs:
         else
           echo "❌ Report generation failed"
           echo "$RESPONSE" | jq -r '.error // "Unknown error"'
+          echo "📋 Container logs for debugging:"
+          docker logs $CONTAINER_ID
           exit 1
         fi
+        
+        # Cleanup report generation container
+        echo "🧹 Cleaning up report generation container..."
+        docker stop $CONTAINER_ID || true
+        docker rm $CONTAINER_ID || true
 
     - name: Execute Smart Deployment
       id: smart-deployment
