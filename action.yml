@@ -164,11 +164,14 @@ runs:
         SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
         
         # Prepare request payload using jq for proper JSON handling
+        SECURITY_FINDINGS='${{ inputs.security-scan-results || '[]' }}'
+        QUALITY_METRICS='${{ inputs.quality-metrics || '[]' }}'
+        
         PAYLOAD=$(jq -n \
           --arg diff "$(cat /tmp/git-diff.txt)" \
           --slurpfile githubContext /tmp/github-context.json \
-          --argjson securityFindings '${{ inputs.security-scan-results || '[]' }}' \
-          --argjson codeQualityIssues '${{ inputs.quality-metrics || '[]' }}' \
+          --argjson securityFindings "$SECURITY_FINDINGS" \
+          --argjson codeQualityIssues "$QUALITY_METRICS" \
           '{
             diff: $diff,
             githubContext: $githubContext[0],
