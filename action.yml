@@ -163,16 +163,18 @@ runs:
         
         SERVICE_URL="${{ steps.setup-container.outputs.service-url }}"
         
-        # Prepare request payload
-        PAYLOAD=$(cat <<EOF
-        {
-          "diff": "$(cat /tmp/git-diff.txt | sed 's/"/\\"/g' | tr '\n' '\\n')",
-          "githubContext": $(cat /tmp/github-context.json),
-          "securityFindings": ${{ inputs.security-scan-results || '[]' }},
-          "codeQualityIssues": ${{ inputs.quality-metrics || '[]' }}
-        }
-        EOF
-        )
+        # Prepare request payload using jq for proper JSON handling
+        PAYLOAD=$(jq -n \
+          --arg diff "$(cat /tmp/git-diff.txt)" \
+          --slurpfile githubContext /tmp/github-context.json \
+          --argjson securityFindings '${{ inputs.security-scan-results || "[]" }}' \
+          --argjson codeQualityIssues '${{ inputs.quality-metrics || "[]" }}' \
+          '{
+            diff: $diff,
+            githubContext: $githubContext[0],
+            securityFindings: $securityFindings,
+            codeQualityIssues: $codeQualityIssues
+          }')
         
         # Make API call
         RESPONSE=$(curl -s -X POST \
