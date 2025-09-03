@@ -213,6 +213,8 @@ runs:
         else
           echo "❌ Analysis failed"
           echo "$RESPONSE" | jq -r '.error // "Unknown error"'
+          echo "📋 Container logs for debugging:"
+          docker logs $CONTAINER_ID
           exit 1
         fi
 
