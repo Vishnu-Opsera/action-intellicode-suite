@@ -167,8 +167,8 @@ runs:
         PAYLOAD=$(jq -n \
           --arg diff "$(cat /tmp/git-diff.txt)" \
           --slurpfile githubContext /tmp/github-context.json \
-          --argjson securityFindings '${{ inputs.security-scan-results || "[]" }}' \
-          --argjson codeQualityIssues '${{ inputs.quality-metrics || "[]" }}' \
+          --argjson securityFindings '${{ inputs.security-scan-results || '[]' }}' \
+          --argjson codeQualityIssues '${{ inputs.quality-metrics || '[]' }}' \
           '{
             diff: $diff,
             githubContext: $githubContext[0],
